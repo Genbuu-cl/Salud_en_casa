@@ -13,3 +13,6 @@ Este repositorio publica la aplicación estática mediante GitHub Pages. El arch
 - No procesa pagos, no envía notificaciones push/SMS y no utiliza una base de datos persistente.
 - No ingresar información personal ni datos reales de pacientes.
 
+
+
+Publicación: GitHub Pages configurado para desplegar automáticamente desde GitHub Actions.
