@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102d55">
+<title>Salud en Casa · Prototipo interactivo</title>
+<style>
+:root{color-scheme:light;font-family:Inter,Segoe UI,Arial,sans-serif;background:#102d55;color:#fff}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px}
+main{width:min(620px,100%);text-align:center;padding:38px 28px;border:1px solid #ffffff2b;border-radius:24px;background:#ffffff0d;box-shadow:0 18px 55px #06162f55}
+h1{font-size:clamp(2.2rem,8vw,4rem);line-height:1.02;letter-spacing:.04em;margin:0 0 12px;font-weight:850}
+p{color:#dbe8f7;line-height:1.55;margin:10px 0}
+small{display:block;color:#c7d7eb;margin-top:18px}
+.spinner{width:34px;height:34px;margin:26px auto 0;border:3px solid #ffffff44;border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#error{display:none;margin-top:18px;padding:14px;background:#7f1d1d55;border:1px solid #fecaca66;border-radius:12px;color:#fff}
+</style>
+</head>
+<body>
+<main>
+<h1>SALUD EN CASA</h1>
+<p>Prototipo interactivo</p>
+<div class="spinner" aria-hidden="true"></div>
+<p id="status">Cargando la aplicación…</p>
+<div id="error" role="alert"></div>
+<small>Demostración académica · Datos ficticios</small>
+</main>
+<script>
+(async()=>{
+ const status=document.getElementById("status");
+ const errorBox=document.getElementById("error");
+ try{
+  if(!("DecompressionStream" in window)) throw new Error("Este navegador no admite la compresión necesaria. Abre el archivo HTML descargable con Chrome o Edge actualizado.");
+  const names=["prototype.part1.txt","prototype.part2.txt","prototype.part3.txt"];
+  const parts=await Promise.all(names.map(async name=>{
+   const response=await fetch("./"+name,{cache:"no-store"});
+   if(!response.ok) throw new Error("No se pudo cargar "+name+" (HTTP "+response.status+").");
+   return (await response.text()).trim();
+  }));
+  const binary=atob(parts.join(""));
+  const bytes=Uint8Array.from(binary,c=>c.charCodeAt(0));
+  const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
+  const html=await new Response(stream).text();
+  document.open();
+  document.write(html);
+  document.close();
+ }catch(error){
+  status.textContent="No se pudo iniciar el prototipo.";
+  document.querySelector(".spinner").style.display="none";
+  errorBox.style.display="block";
+  errorBox.textContent=error.message||String(error);
+ }
+})();
+</script>
+</body>
+</html>
